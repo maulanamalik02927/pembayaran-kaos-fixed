@@ -14,9 +14,9 @@
     </div>
     <div class="menu-label">MENU UTAMA</div>
     <nav id="main-nav">
-      <a href="#dashboard" class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</a>
-      <a href="#students" class="nav-link" data-page="students"><span>♙</span> Data Siswa</a>
-      <a href="#payments" class="nav-link" data-page="payments"><span>▣</span> Riwayat Pembayaran</a>
+      <a href="#dashboard" class="nav-link active" data-page="dashboard"><span>▦</span><span class="nav-text">Dashboard</span></a>
+      <a href="#students" class="nav-link" data-page="students"><span>♙</span><span class="nav-text">Data Siswa</span></a>
+      <a href="#payments" class="nav-link" data-page="payments"><span>▣</span><span class="nav-text">Riwayat Pembayaran</span></a>
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-info"><span class="status-dot"></span>Sistem Pembayaran Aktif</div>
@@ -49,7 +49,7 @@
 
     <section id="students" class="page">
       <div class="content-card">
-        <div class="section-heading"><div><h3>Data Siswa</h3><p>Kelola data pembayaran 28 siswa.</p></div><button class="btn-primary" id="add-student-btn" type="button">+ Tambah Siswa</button></div>
+        <div class="section-heading"><div><h3>Data Siswa</h3><p>Kelola data pembayaran siswa.</p></div><button class="btn-primary" id="add-student-btn" type="button">+ Tambah Siswa</button></div>
         <div class="toolbar"><input type="search" id="search-student" placeholder="Cari nama siswa..."><select id="filter-status"><option value="all">Semua Status</option><option value="Belum Bayar">Belum Bayar</option><option value="Belum Lunas">Belum Lunas</option><option value="Lunas">Lunas</option></select></div>
         <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama Siswa</th><th>Ukuran Kaos</th><th>Harga Kaos</th><th>Total Bayar</th><th>Sisa Tagihan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="students-table"></tbody></table></div>
       </div>
@@ -59,7 +59,7 @@
       <div class="content-card">
         <div class="section-heading"><div><h3>Riwayat Pembayaran</h3><p>Catatan seluruh transaksi cicilan siswa.</p></div><button class="btn-success" id="export-btn" type="button">↓ Export CSV</button></div>
         <div class="toolbar"><input type="search" id="search-payment" placeholder="Cari nama siswa..."></div>
-        <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama Siswa</th><th>Tanggal</th><th>Nominal</th><th>Keterangan</th></tr></thead><tbody id="payments-table"></tbody></table></div>
+        <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama Siswa</th><th>Tanggal</th><th>Nominal</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="payments-table"></tbody></table></div>
       </div>
     </section>
   </main>
@@ -92,6 +92,14 @@
 
   <div class="modal" id="detail-modal">
     <div class="modal-content"><div class="modal-header"><h3>Detail Pembayaran</h3><button class="close-btn" type="button" data-close="detail-modal">×</button></div><div id="detail-content"></div></div>
+  </div>
+
+  <div class="modal" id="confirm-modal">
+    <div class="modal-content confirm-box">
+      <div class="modal-header"><h3 id="confirm-title">Konfirmasi</h3><button class="close-btn" type="button" data-close="confirm-modal">×</button></div>
+      <p id="confirm-message" class="confirm-text"></p>
+      <div class="modal-actions" id="confirm-actions"></div>
+    </div>
   </div>
 
   <script src="js/script.js"></script>
