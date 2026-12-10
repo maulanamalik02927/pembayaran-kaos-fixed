@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran Kaos Kelas</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">K</div>
+      <div><h2>KAOS CLASS</h2><span>PAYMENT SYSTEM</span></div>
+    </div>
+    <div class="menu-label">MENU UTAMA</div>
+    <nav id="main-nav">
+      <a href="#dashboard" class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</a>
+      <a href="#students" class="nav-link" data-page="students"><span>♙</span> Data Siswa</a>
+      <a href="#payments" class="nav-link" data-page="payments"><span>▣</span> Riwayat Pembayaran</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-info"><span class="status-dot"></span>Sistem Pembayaran Aktif</div>
+      <p>© 2026 Kaos Class</p>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><h1 id="page-title">Dashboard</h1><p>Kelola pembayaran kaos kelas dengan mudah.</p></div>
+      <div class="admin-profile"><div class="avatar">A</div><div><strong>Administrator</strong><span>Pengelola Kelas</span></div></div>
+    </header>
+
+    <section id="dashboard" class="page active">
+      <div class="welcome">
+        <div><span class="welcome-label">CLASS PAYMENT MANAGEMENT</span><h2>Selamat Datang!</h2><p>Pantau seluruh pembayaran kaos kelas di sini.</p></div>
+        <div class="welcome-icon">👕</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue">♙</div><span>Total Siswa</span><h2 id="total-students">28</h2><small>Jumlah siswa terdaftar</small></div>
+        <div class="stat-card"><div class="stat-icon green">✓</div><span>Sudah Lunas</span><h2 id="paid-students">0</h2><small>Pembayaran lengkap</small></div>
+        <div class="stat-card"><div class="stat-icon orange">◷</div><span>Belum Lunas</span><h2 id="unpaid-students">28</h2><small>Masih memiliki tagihan</small></div>
+        <div class="stat-card"><div class="stat-icon purple">Rp</div><span>Uang Terkumpul</span><h2 id="total-collected">Rp0</h2><small>Total seluruh cicilan</small></div>
+      </div>
+      <div class="content-card">
+        <div class="section-heading"><div><h3>Daftar Pembayaran Siswa</h3><p>Ringkasan pembayaran seluruh siswa.</p></div><button class="btn-primary" type="button" data-go="students">Lihat Semua →</button></div>
+        <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama Siswa</th><th>Total Bayar</th><th>Sisa Tagihan</th><th>Status</th></tr></thead><tbody id="dashboard-table"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="students" class="page">
+      <div class="content-card">
+        <div class="section-heading"><div><h3>Data Siswa</h3><p>Kelola data pembayaran 28 siswa.</p></div><button class="btn-primary" id="add-student-btn" type="button">+ Tambah Siswa</button></div>
+        <div class="toolbar"><input type="search" id="search-student" placeholder="Cari nama siswa..."><select id="filter-status"><option value="all">Semua Status</option><option value="Belum Bayar">Belum Bayar</option><option value="Belum Lunas">Belum Lunas</option><option value="Lunas">Lunas</option></select></div>
+        <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama Siswa</th><th>Ukuran Kaos</th><th>Harga Kaos</th><th>Total Bayar</th><th>Sisa Tagihan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="students-table"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="payments" class="page">
+      <div class="content-card">
+        <div class="section-heading"><div><h3>Riwayat Pembayaran</h3><p>Catatan seluruh transaksi cicilan siswa.</p></div><button class="btn-success" id="export-btn" type="button">↓ Export CSV</button></div>
+        <div class="toolbar"><input type="search" id="search-payment" placeholder="Cari nama siswa..."></div>
+        <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama Siswa</th><th>Tanggal</th><th>Nominal</th><th>Keterangan</th></tr></thead><tbody id="payments-table"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="student-modal">
+    <div class="modal-content">
+      <div class="modal-header"><h3 id="student-modal-title">Tambah Siswa</h3><button class="close-btn" type="button" data-close="student-modal">×</button></div>
+      <form id="student-form">
+        <input type="hidden" id="student-id">
+        <label for="student-name">Nama Siswa</label><input type="text" id="student-name" placeholder="Masukkan nama siswa" required maxlength="80">
+        <label for="student-size">Ukuran Kaos</label><select id="student-size" required><option value="">Pilih ukuran kaos</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option><option value="XXXL">XXXL</option></select>
+        <div class="modal-actions"><button type="button" class="btn-secondary" data-close="student-modal">Batal</button><button type="submit" class="btn-primary">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="payment-modal">
+    <div class="modal-content">
+      <div class="modal-header"><h3>Tambah Pembayaran</h3><button class="close-btn" type="button" data-close="payment-modal">×</button></div>
+      <form id="payment-form">
+        <input type="hidden" id="payment-student-id">
+        <div class="student-summary"><span>Nama Siswa</span><strong id="payment-student-name">-</strong><span>Sisa Tagihan</span><strong id="payment-remaining">Rp0</strong></div>
+        <label for="payment-amount">Nominal Pembayaran (Rp)</label><input type="number" id="payment-amount" placeholder="Contoh: 20000" min="1" step="1" required>
+        <label for="payment-date">Tanggal Pembayaran</label><input type="date" id="payment-date" required>
+        <label for="payment-note">Keterangan</label><input type="text" id="payment-note" placeholder="Contoh: Cicilan pertama" maxlength="100">
+        <div class="modal-actions"><button type="button" class="btn-secondary" data-close="payment-modal">Batal</button><button type="submit" class="btn-primary">Simpan Pembayaran</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="detail-modal">
+    <div class="modal-content"><div class="modal-header"><h3>Detail Pembayaran</h3><button class="close-btn" type="button" data-close="detail-modal">×</button></div><div id="detail-content"></div></div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
