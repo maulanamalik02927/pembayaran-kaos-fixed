@@ -81,6 +81,7 @@ function classStatus(status) {
 }
 
 function showNotice(title, message) {
+  if (!$("confirm-modal")) { alert(`${title}: ${message}`); return; }
   $("confirm-title").textContent = title;
   $("confirm-message").textContent = message;
   const actions = $("confirm-actions");
@@ -90,6 +91,14 @@ function showNotice(title, message) {
 }
 
 function showConfirmDialog({ title, message, buttons }) {
+  if (!$("confirm-modal")) {
+    const ok = confirm(message);
+    if (ok) {
+      const primary = buttons.find(b => b.className === "btn-danger") || buttons[buttons.length - 1];
+      primary?.onClick?.();
+    }
+    return;
+  }
   $("confirm-title").textContent = title;
   $("confirm-message").textContent = message;
   const actions = $("confirm-actions");
@@ -111,11 +120,12 @@ function showConfirmDialog({ title, message, buttons }) {
 function renderDashboard() {
   const lunas = students.filter(s => statusPembayaran(s) === "Lunas").length;
   const terkumpul = students.reduce((sum, s) => sum + totalBayar(s), 0);
-  $("total-students").textContent = students.length;
-  $("paid-students").textContent = lunas;
-  $("unpaid-students").textContent = students.length - lunas;
-  $("total-collected").textContent = rupiah(terkumpul);
+  if ($("total-students")) $("total-students").textContent = students.length;
+  if ($("paid-students")) $("paid-students").textContent = lunas;
+  if ($("unpaid-students")) $("unpaid-students").textContent = students.length - lunas;
+  if ($("total-collected")) $("total-collected").textContent = rupiah(terkumpul);
   const tbody = $("dashboard-table");
+  if (!tbody) return;
   const firstTen = students.slice(0, 10);
   tbody.innerHTML = firstTen.length ? firstTen.map((s, i) => {
     const status = statusPembayaran(s);
@@ -125,13 +135,15 @@ function renderDashboard() {
   }).join("") : `<tr><td colspan="5" class="empty-state">Belum ada data siswa.</td></tr>`;
 }
 function renderStudents() {
-  const keyword = $("search-student").value.trim().toLowerCase();
-  const filter = $("filter-status").value;
+  const tbody = $("students-table");
+  if (!tbody) return;
+  const keyword = ($("search-student")?.value || "").trim().toLowerCase();
+  const filter = $("filter-status")?.value || "all";
   const filtered = students.filter(s =>
     s.name.toLowerCase().includes(keyword) &&
     (filter === "all" || statusPembayaran(s) === filter)
   );
-  $("students-table").innerHTML = filtered.length ? filtered.map(s => {
+  tbody.innerHTML = filtered.length ? filtered.map(s => {
     const no = students.findIndex(item => item.id === s.id) + 1;
     const status = statusPembayaran(s);
     return `<tr><td>${no}</td><td><strong>${escapeHTML(s.name)}</strong></td><td>${escapeHTML(s.size || "Belum Ditentukan")}</td>
@@ -147,15 +159,20 @@ function renderStudents() {
   }).join("") : `<tr><td colspan="8" class="empty-state">Data siswa tidak ditemukan.</td></tr>`;
 }
 function renderPayments() {
-  const keyword = $("search-payment").value.trim().toLowerCase();
+  const tbody = $("payments-table");
+  if (!tbody) return;
+  const keyword = ($("search-payment")?.value || "").trim().toLowerCase();
   const records = [];
   students.forEach(s => s.payments.forEach(p => records.push({...p, studentId: s.id, name: s.name})));
   records.sort((a,b) => b.date.localeCompare(a.date));
   const filtered = records.filter(p => p.name.toLowerCase().includes(keyword));
-  $("payments-table").innerHTML = filtered.length ? filtered.map((p,i) =>
+  tbody.innerHTML = filtered.length ? filtered.map((p,i) =>
     `<tr><td>${i+1}</td><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.date)}</td>
     <td><strong>${rupiah(p.amount)}</strong></td><td>${escapeHTML(p.note)}</td>
-    <td><button class="btn-action delete" data-delete-payment="${p.id}" data-student-id="${p.studentId}">Hapus</button></td></tr>`
+    <td><div class="action-group">
+      <button class="btn-action edit" data-edit-payment="${p.id}" data-student-id="${p.studentId}">Edit</button>
+      <button class="btn-action delete" data-delete-payment="${p.id}" data-student-id="${p.studentId}">Hapus</button>
+    </div></td></tr>`
   ).join("") : `<tr><td colspan="6" class="empty-state">Belum ada riwayat pembayaran.</td></tr>`;
 }
 function renderAll() { renderDashboard(); renderStudents(); renderPayments(); }
@@ -166,19 +183,24 @@ function showPage(page) {
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === page));
   document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
   const titles = {dashboard:"Dashboard", students:"Data Siswa", payments:"Riwayat Pembayaran"};
-  $("page-title").textContent = titles[page];
+  if ($("page-title")) $("page-title").textContent = titles[page];
   renderAll();
 }
-function openModal(id) { $(id).classList.add("show"); }
-function closeModal(id) { $(id).classList.remove("show"); }
+function openModal(id) { $(id)?.classList.add("show"); }
+function closeModal(id) { $(id)?.classList.remove("show"); }
 function openStudentModal() {
-  $("student-form").reset(); $("student-id").value = "";
-  $("student-modal-title").textContent = "Tambah Siswa"; openModal("student-modal");
+  $("student-form")?.reset();
+  if ($("student-id")) $("student-id").value = "";
+  if ($("student-modal-title")) $("student-modal-title").textContent = "Tambah Siswa";
+  openModal("student-modal");
 }
 function editStudent(id) {
   const s = students.find(x => x.id === id); if (!s) return;
-  $("student-id").value = s.id; $("student-name").value = s.name; $("student-size").value = s.size || "";
-  $("student-modal-title").textContent = "Edit Siswa"; openModal("student-modal");
+  if ($("student-id")) $("student-id").value = s.id;
+  if ($("student-name")) $("student-name").value = s.name;
+  if ($("student-size")) $("student-size").value = s.size || "";
+  if ($("student-modal-title")) $("student-modal-title").textContent = "Edit Siswa";
+  openModal("student-modal");
 }
 function deleteStudent(id) {
   const s = students.find(x => x.id === id); if (!s) return;
@@ -243,7 +265,7 @@ function deletePayment(studentId, paymentId) {
           s.payments = s.payments.filter(x => x.id !== paymentId);
           simpanData();
           renderAll();
-          if ($("detail-modal").classList.contains("show")) {
+          if ($("detail-modal")?.classList.contains("show")) {
             showDetail(studentId);
           }
         }
@@ -251,17 +273,38 @@ function deletePayment(studentId, paymentId) {
     ]
   });
 }
-function openPaymentModal(id) {
+function openPaymentModal(id, paymentId = null) {
   const s = students.find(x => x.id === id); if (!s) return;
-  const sisa = sisaTagihan(s);
-  if (sisa <= 0) { showNotice("Sudah Lunas", "Pembayaran siswa ini sudah lunas."); return; }
-  $("payment-form").reset();
-  $("payment-student-id").value = id;
-  $("payment-student-name").textContent = s.name;
-  $("payment-remaining").textContent = rupiah(sisa);
-  $("payment-date").value = tanggalHariIni();
-  $("payment-amount").max = sisa;
+  const existingPayment = paymentId ? s.payments.find(p => p.id === paymentId) : null;
+  const maxAllowed = sisaTagihan(s) + (existingPayment ? existingPayment.amount : 0);
+
+  if (!existingPayment && maxAllowed <= 0) {
+    showNotice("Sudah Lunas", "Pembayaran siswa ini sudah lunas.");
+    return;
+  }
+
+  $("payment-form")?.reset();
+  if ($("payment-modal-title")) {
+    $("payment-modal-title").textContent = existingPayment ? "Edit Pembayaran" : "Tambah Pembayaran";
+  }
+  if ($("payment-submit-btn")) {
+    $("payment-submit-btn").textContent = existingPayment ? "Simpan Perubahan" : "Simpan Pembayaran";
+  }
+  if ($("payment-student-id")) $("payment-student-id").value = id;
+  if ($("payment-id")) $("payment-id").value = existingPayment ? existingPayment.id : "";
+  if ($("payment-student-name")) $("payment-student-name").textContent = s.name;
+  if ($("payment-remaining")) $("payment-remaining").textContent = rupiah(maxAllowed);
+  if ($("payment-date")) $("payment-date").value = existingPayment ? existingPayment.date : tanggalHariIni();
+  if ($("payment-note")) $("payment-note").value = existingPayment ? existingPayment.note : "";
+  if ($("payment-amount")) {
+    $("payment-amount").max = maxAllowed;
+    $("payment-amount").dataset.remaining = String(maxAllowed);
+    $("payment-amount").value = existingPayment ? String(existingPayment.amount) : "";
+  }
   openModal("payment-modal");
+}
+function editPayment(studentId, paymentId) {
+  openPaymentModal(studentId, paymentId);
 }
 function showDetail(id) {
   const s = students.find(x => x.id === id); if (!s) return;
@@ -272,8 +315,9 @@ function showDetail(id) {
     <span>Sisa Tagihan</span><strong>${rupiah(sisaTagihan(s))}</strong>
     <span>Status</span><strong>${statusPembayaran(s)}</strong></div>
     <h4 style="margin:20px 0 10px;font-size:13px">Riwayat Cicilan</h4>`;
-  html += history.length ? history.map(p => `<div class="history-item"><div><strong>${escapeHTML(p.note)}</strong><br><span>${escapeHTML(p.date)}</span></div><div class="history-right"><strong>${rupiah(p.amount)}</strong><button type="button" class="btn-action delete" data-detail-del="${p.id}" data-student-id="${s.id}">Hapus</button></div></div>`).join("") : `<p class="empty-state">Belum ada pembayaran.</p>`;
-  $("detail-content").innerHTML = html; openModal("detail-modal");
+  html += history.length ? history.map(p => `<div class="history-item"><div><strong>${escapeHTML(p.note)}</strong><br><span>${escapeHTML(p.date)}</span></div><div class="history-right"><strong>${rupiah(p.amount)}</strong><button type="button" class="btn-action edit" data-detail-edit="${p.id}" data-student-id="${s.id}">Edit</button><button type="button" class="btn-action delete" data-detail-del="${p.id}" data-student-id="${s.id}">Hapus</button></div></div>`).join("") : `<p class="empty-state">Belum ada pembayaran.</p>`;
+  if ($("detail-content")) $("detail-content").innerHTML = html;
+  openModal("detail-modal");
 }
 function exportCSV() {
   const rows = [["No","Nama Siswa","Ukuran Kaos","Harga Kaos","Total Bayar","Sisa Tagihan","Status"]];
@@ -281,14 +325,13 @@ function exportCSV() {
   rows.push([],["TOTAL SISWA",students.length],["TOTAL TAGIHAN",students.length*HARGA_KAOS],
     ["TOTAL TERKUMPUL",students.reduce((sum,s)=>sum+totalBayar(s),0)],
     ["TOTAL SISA",students.reduce((sum,s)=>sum+sisaTagihan(s),0)]);
-  const csv = "﻿" + rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(";")).join("
-");
+  const csv = "\uFEFF" + rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   const a = document.createElement("a"); a.href=url; a.download="laporan-pembayaran-kaos.csv"; a.click(); URL.revokeObjectURL(url);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  $("main-nav").addEventListener("click", event => {
+  $("main-nav")?.addEventListener("click", event => {
     const link = event.target.closest(".nav-link");
     if (!link) return;
     event.preventDefault();
@@ -299,13 +342,29 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".modal").forEach(modal => modal.addEventListener("click", e => {
     if (e.target === modal) closeModal(modal.id);
   }));
-  $("add-student-btn").addEventListener("click", openStudentModal);
-  $("export-btn").addEventListener("click", exportCSV);
-  $("search-student").addEventListener("input", renderStudents);
-  $("filter-status").addEventListener("change", renderStudents);
-  $("search-payment").addEventListener("input", renderPayments);
+  $("add-student-btn")?.addEventListener("click", openStudentModal);
+  $("export-btn")?.addEventListener("click", exportCSV);
+  $("search-student")?.addEventListener("input", renderStudents);
+  $("filter-status")?.addEventListener("change", renderStudents);
+  $("search-payment")?.addEventListener("input", renderPayments);
 
-  $("students-table").addEventListener("click", event => {
+  $("quick-amounts")?.addEventListener("click", event => {
+    const chip = event.target.closest("button[data-amount]");
+    if (!chip || !$("payment-amount")) return;
+    const sisa = Number($("payment-amount").dataset.remaining || $("payment-amount").max || HARGA_KAOS);
+    const current = Number($("payment-amount").value || 0);
+    const add = Number(chip.dataset.amount || 0);
+    const next = Math.min(sisa, Math.max(0, current + add));
+    $("payment-amount").value = next > 0 ? String(next) : "";
+  });
+
+  $("fill-remaining-btn")?.addEventListener("click", () => {
+    if (!$("payment-amount")) return;
+    const sisa = Number($("payment-amount").dataset.remaining || $("payment-amount").max || 0);
+    if (sisa > 0) $("payment-amount").value = String(sisa);
+  });
+
+  $("students-table")?.addEventListener("click", event => {
     const btn = event.target.closest("button[data-action]");
     if (!btn) return;
     const id = Number(btn.dataset.id);
@@ -313,23 +372,33 @@ document.addEventListener("DOMContentLoaded", () => {
     actions[btn.dataset.action]?.(id);
   });
 
-  $("payments-table").addEventListener("click", event => {
-    const btn = event.target.closest("button[data-delete-payment]");
-    if (!btn) return;
-    deletePayment(Number(btn.dataset.studentId), Number(btn.dataset.deletePayment));
+  $("payments-table")?.addEventListener("click", event => {
+    const editBtn = event.target.closest("button[data-edit-payment]");
+    if (editBtn) {
+      editPayment(Number(editBtn.dataset.studentId), Number(editBtn.dataset.editPayment));
+      return;
+    }
+    const delBtn = event.target.closest("button[data-delete-payment]");
+    if (!delBtn) return;
+    deletePayment(Number(delBtn.dataset.studentId), Number(delBtn.dataset.deletePayment));
   });
 
-  $("detail-content").addEventListener("click", event => {
-    const btn = event.target.closest("button[data-detail-del]");
-    if (!btn) return;
-    deletePayment(Number(btn.dataset.studentId), Number(btn.dataset.detailDel));
+  $("detail-content")?.addEventListener("click", event => {
+    const editBtn = event.target.closest("button[data-detail-edit]");
+    if (editBtn) {
+      editPayment(Number(editBtn.dataset.studentId), Number(editBtn.dataset.detailEdit));
+      return;
+    }
+    const delBtn = event.target.closest("button[data-detail-del]");
+    if (!delBtn) return;
+    deletePayment(Number(delBtn.dataset.studentId), Number(delBtn.dataset.detailDel));
   });
 
-  $("student-form").addEventListener("submit", event => {
+  $("student-form")?.addEventListener("submit", event => {
     event.preventDefault();
-    const id = Number($("student-id").value);
-    const name = $("student-name").value.trim();
-    const size = $("student-size").value;
+    const id = Number($("student-id")?.value || 0);
+    const name = ($("student-name")?.value || "").trim();
+    const size = $("student-size")?.value || "";
     if (!name || !size) return;
     if (id) {
       const s = students.find(x => x.id === id); if (s) { s.name = name; s.size = size; }
@@ -339,21 +408,39 @@ document.addEventListener("DOMContentLoaded", () => {
     simpanData(); closeModal("student-modal"); renderAll();
   });
 
-  $("payment-form").addEventListener("submit", event => {
+  $("payment-form")?.addEventListener("submit", event => {
     event.preventDefault();
-    const id = Number($("payment-student-id").value);
+    const id = Number($("payment-student-id")?.value || 0);
+    const paymentId = Number($("payment-id")?.value || 0);
     const s = students.find(x => x.id === id); if (!s) return;
-    const amount = Number($("payment-amount").value);
-    const date = $("payment-date").value;
-    const note = $("payment-note").value.trim() || "Pembayaran cicilan";
+    const existingPayment = paymentId ? s.payments.find(p => p.id === paymentId) : null;
+    const maxAllowed = sisaTagihan(s) + (existingPayment ? existingPayment.amount : 0);
+
+    const amount = Number($("payment-amount")?.value || 0);
+    const date = $("payment-date")?.value || "";
+    const note = ($("payment-note")?.value || "").trim() || "Pembayaran cicilan";
+
     if (!Number.isSafeInteger(amount) || amount <= 0) { showNotice("Nominal Tidak Valid", "Masukkan nominal pembayaran yang valid."); return; }
-    if (amount > sisaTagihan(s)) { showNotice("Nominal Melebihi Tagihan", "Nominal melebihi sisa tagihan."); return; }
+    if (amount > maxAllowed) { showNotice("Nominal Melebihi Tagihan", "Nominal melebihi sisa tagihan."); return; }
     if (!date || date > tanggalHariIni()) { showNotice("Tanggal Tidak Valid", "Tanggal pembayaran tidak valid."); return; }
-    s.payments.push({id:Date.now(), amount, date, note});
-    simpanData(); closeModal("payment-modal"); renderAll();
+
+    if (existingPayment) {
+      existingPayment.amount = amount;
+      existingPayment.date = date;
+      existingPayment.note = note;
+    } else {
+      s.payments.push({id:Date.now(), amount, date, note});
+    }
+
+    simpanData();
+    closeModal("payment-modal");
+    renderAll();
+    if ($("detail-modal")?.classList.contains("show")) {
+      showDetail(id);
+    }
     showNotice(
-      "Pembayaran Tersimpan",
-      statusPembayaran(s) === "Lunas" ? "Pembayaran berhasil. Status siswa LUNAS." : "Pembayaran cicilan berhasil disimpan."
+      existingPayment ? "Pembayaran Diperbarui" : "Pembayaran Tersimpan",
+      statusPembayaran(s) === "Lunas" ? "Pembayaran berhasil. Status siswa LUNAS." : "Data pembayaran berhasil disimpan."
     );
   });
 
